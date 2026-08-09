@@ -19,6 +19,7 @@ class Editor:
         self.key_binds()
         self.tag_init()
         self.highlight()
+        self.file_manage()
 
     def setup_ui(self):
         self.input_field = scrolledtext.ScrolledText(self.root, wrap = 'none',width = 40,height = 10,font = ('Consolas', 10))
@@ -36,15 +37,7 @@ class Editor:
         self.main_menu = tk.Menu(self.root)
         self.root.config(menu = self.main_menu)
 
-        # Файловое меню
-
-        self.file_menu = tk.Menu(self.main_menu, tearoff = 0)
-        self.main_menu.add_cascade(label = "Файл", menu = self.file_menu)
-        self.file_menu.add_command(label = "Открыть",command = self.open_file)
-        self.file_menu.add_command(label = "Новый", command = self.new_file)
-        self.file_menu.add_command(label = "Сохранить", command = self.save_file)
-
-        # Функциональные кнопки
+             # Функциональные кнопки
 
         self.main_menu.add_command(label = "Запустить", command = self.run_script)
         self.main_menu.add_command(label = "Остановить", command = self.terminal.stop_running)
@@ -75,18 +68,18 @@ class Editor:
     def change_theme(self,theme):
         if theme:
             self.root.config(bg = theme['root_bg'])
-            self.input_field.config(bg = theme['input_bg'], fg = theme['input_fg'],bd = 0,relief = 'flat',highlightthickness=0,insertbackground=theme['cursor'])
+            self.input_field.config(bg = theme['input_bg'], fg = theme['input_fg'],
+                                    bd = 0,relief = 'flat',highlightthickness=0,insertbackground=theme['cursor'])
             self.main_menu.config(bg = theme['menu_bg'],fg = theme['menu_fg'],bd = 0, relief = 'flat')
-            menus = [self.file_menu, self.themes_menu]
+#            menus = [self.file_menu, self.themes_menu]
 
             self.terminal.change_theme(theme)
 
-            for m in menus:
-                m.config(bg = theme['menu_bg'],fg = theme['menu_fg'])
+#            for m in menus:
+#                m.config(bg = theme['menu_bg'],fg = theme['menu_fg'])
 
             self.syntax_theme = theme['syntax']
             self.tag_init()
-        
 
     def highlight(self, event = None):
         patterns = {
@@ -95,7 +88,7 @@ class Editor:
                 'comment':r'#.*',
                 'string':r'\".*?\"|\'.*?\'',
                 'oopword':r'\b(self|class)\b',
-                'prepositions':r'\b(in|as|note|None)\b'
+                'prepositions':r'\b(in|as|None)\b'
                 }
 
         full_regex = "|".join([f"(?P<{name}>{pattern})" for name, pattern in patterns.items()])
@@ -112,17 +105,8 @@ class Editor:
             end_index = f'1.0 + {match.end()} chars'
             self.input_field.tag_add(kind,start_index, end_index)
 
-    def open_file(self, event = None):
-        ask_file_path = filedialog.askopenfilename(title = "Выберете файл")
-        if not ask_file_path:
-            return
-        with open(ask_file_path, 'r', encoding = 'utf-8') as file:
-            open_file_text = file.read()
-            self.input_field.delete(1.0, tk.END)
-            self.input_field.insert(tk.INSERT, open_file_text)
-            self.root.title(ask_file_path) 
-            self.file_save_path = ask_file_path 
-        self.highlight()
+    def file_manage(self):
+        file_manager = FileManager(self.root, self.main_menu)
 
     def new_file(self, event = None):
         self.file_save_path = None
@@ -152,6 +136,37 @@ class Editor:
         self.terminal.run_script(self.file_save_path)
 
 
+class FileManager:
+        def __init__(self,root,menu):
+            self.root = root
+            self.menu = menu
+
+        def create_tab(self):
+        # Файловое меню
+            self.file_menu = tk.Menu(self.menu, tearoff = 0)
+            self.main_menu.add_cascade(label = "Файл", menu = self.menu)
+            self.file_menu.add_command(label = "Открыть",command = self.open_file)
+            self.file_menu.add_command(label = "Новый", command = self.new_file)
+            self.file_menu.add_command(label = "Сохранить", command = self.save_file)
+
+
+
+
+        def open_file(self, event = None):
+            ask_file_path = filedialog.askopenfilename(title = "Выберете файл")
+            if not ask_file_path:
+                return
+            # спрасить в каком окне открыть
+            if self.input_field.get('1.0', tk.END) != "":
+
+                with open(ask_file_path, 'r', encoding = 'utf-8') as file:
+                    open_file_text = file.read()
+                    self.input_field.delete(1.0, tk.END)
+                    self.input_field.insert(tk.INSERT, open_file_text)
+                    self.root.title(ask_file_path) 
+                    self.file_save_path = ask_file_path 
+                self.highlight()
+        
 
 class Terminal:
     def __init__(self, root):
@@ -246,7 +261,8 @@ class Terminal:
         self.root.after(1, self.get_async_output)
 
     def async_popen(self,command):
-        self.command_result = subprocess.Popen(command, stdout = subprocess.PIPE, stderr = subprocess.PIPE, shell = True, text = True,bufsize = 1)
+        self.command_result = subprocess.Popen(command, stdout = subprocess.PIPE, stderr = subprocess.PIPE,
+                                               shell = True, text = True,bufsize = 1)
         self.q.put(f'\n')
         for line in iter(self.command_result.stdout.readline, ''):
             self.q.put(line)
@@ -256,7 +272,8 @@ class Terminal:
         self.q.put(f'>')
 
     def change_theme(self, theme):
-       self.terminal.config(bg = theme['term_bg'], fg = theme['term_fg'],bd = 0, relief = 'flat',highlightthickness=0,insertbackground=theme['cursor'])
+       self.terminal.config(bg = theme['term_bg'], fg = theme['term_fg'],
+                            bd = 0, relief = 'flat',highlightthickness=0,insertbackground=theme['cursor'])
         
 if __name__ == '__main__':
     root = tk.Tk()
