@@ -7,3 +7,5 @@ venv
 test.py
 last_version/test*
 .venv/
+main_old.py
+design.ui
