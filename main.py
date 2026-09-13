@@ -40,6 +40,12 @@ class Api():
 
     def warning_message_box(self, title, text):
         QMessageBox.warning(self.main_window, title, text)
+
+    def get_open_file_path(self):
+        return QFileDialog.getOpenFileName()
+    
+    def get_save_file_path(self):
+        return QFileDialog.getSaveFileName()
         
 
 
@@ -49,7 +55,7 @@ class FileManager():
         self.file_path = None
 
     def open_file(self):
-        open_file_path, _ = QFileDialog.getOpenFileName()
+        open_file_path, _ = self.api.get_open_file_path()
         if not open_file_path:
             return
         opened_content = self.opener(open_file_path)
@@ -93,7 +99,7 @@ class FileManager():
 
     def save_file(self):
         if not self.file_path:
-            save_file_path, _ = QFileDialog.getSaveFileName()
+            save_file_path, _ = self.api.get_save_file_path()
         else:
             save_file_path = self.file_path
         try:
