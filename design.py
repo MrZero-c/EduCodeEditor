@@ -15,45 +15,61 @@ class Ui_mainWindow(object):
         mainWindow.resize(679, 800)
         self.centralwidget = QtWidgets.QWidget(parent=mainWindow)
         self.centralwidget.setObjectName("centralwidget")
+
         self.horizontalLayout = QtWidgets.QHBoxLayout(self.centralwidget)
         self.horizontalLayout.setSizeConstraint(QtWidgets.QLayout.SizeConstraint.SetDefaultConstraint)
         self.horizontalLayout.setContentsMargins(0, 0, 0, 0)
         self.horizontalLayout.setSpacing(0)
         self.horizontalLayout.setObjectName("horizontalLayout")
+
         self.verticalLayout_2 = QtWidgets.QVBoxLayout()
         self.verticalLayout_2.setSpacing(1)
         self.verticalLayout_2.setObjectName("verticalLayout_2")
+
         self.text_area = QtWidgets.QTextEdit(parent=self.centralwidget)
         self.text_area.setObjectName("text_area")
+
         self.verticalLayout_2.addWidget(self.text_area)
         self.terminal = QtWidgets.QTextEdit(parent=self.centralwidget)
+
         self.terminal.setMinimumSize(QtCore.QSize(659, 0))
         self.terminal.setObjectName("terminal")
+
         self.verticalLayout_2.addWidget(self.terminal, 0, QtCore.Qt.AlignmentFlag.AlignBottom)
+
         self.horizontalLayout.addLayout(self.verticalLayout_2)
         mainWindow.setCentralWidget(self.centralwidget)
+
         self.menubar = QtWidgets.QMenuBar(parent=mainWindow)
         self.menubar.setGeometry(QtCore.QRect(0, 0, 679, 22))
         self.menubar.setObjectName("menubar")
+
         self.menu = QtWidgets.QMenu(parent=self.menubar)
         self.menu.setObjectName("menu")
-        self.menu_2 = QtWidgets.QMenu(parent=self.menubar)
-        self.menu_2.setObjectName("menu_2")
         mainWindow.setMenuBar(self.menubar)
+
         self.statusbar = QtWidgets.QStatusBar(parent=mainWindow)
         self.statusbar.setObjectName("statusbar")
         mainWindow.setStatusBar(self.statusbar)
+
         self.open_file = QtGui.QAction(parent=mainWindow)
         self.open_file.setObjectName("openr_file")
+
         self.new_file = QtGui.QAction(parent=mainWindow)
         self.new_file.setObjectName("new_file")
+
         self.save_file = QtGui.QAction(parent=mainWindow)
         self.save_file.setObjectName("save_file")
+
+        self.save_file_as = QtGui.QAction(parent=mainWindow)
+        self.save_file_as = QtGui.QAction("save_file_as")
+
         self.menu.addAction(self.open_file)
         self.menu.addAction(self.new_file)
         self.menu.addAction(self.save_file)
+        self.menu.addAction(self.save_file_as)
+
         self.menubar.addAction(self.menu.menuAction())
-        self.menubar.addAction(self.menu_2.menuAction())
 
         self.retranslateUi(mainWindow)
         QtCore.QMetaObject.connectSlotsByName(mainWindow)
@@ -62,7 +78,7 @@ class Ui_mainWindow(object):
         _translate = QtCore.QCoreApplication.translate
         mainWindow.setWindowTitle(_translate("mainWindow", "EduCodeEditor"))
         self.menu.setTitle(_translate("mainWindow", "файл"))
-        self.menu_2.setTitle(_translate("mainWindow", "Запустить"))
         self.open_file.setText(_translate("mainWindow", "Открыть"))
         self.new_file.setText(_translate("mainWindow", "Новый"))
         self.save_file.setText(_translate("mainWindow", "Сохранить"))
+        self.save_file_as.setText(_translate("mainWindow", "Сохранить как"))

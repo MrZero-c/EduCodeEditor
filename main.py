@@ -15,7 +15,8 @@ class ExampleWindow(QMainWindow,design.Ui_mainWindow):
     def bind_menu_button(self):
         self.open_file.triggered.connect(self.file_manager.open_file)
         self.new_file.triggered.connect(self.file_manager.new_file)
-        self.save_file.triggered.connect(self.file_manager.save_file)
+        self.save_file.triggered.connect(lambda : self.file_manager.save_file(False))
+        self.save_file_as.triggered.connect(lambda : self.file_manager.save_file(True))
 
 
 class Api():
@@ -97,7 +98,9 @@ class FileManager():
         self.api.change_initial_text("")
         self.file_path = None 
 
-    def save_file(self):
+    def save_file(self, save_as):
+        if save_as:
+            self.file_path = None
         if not self.file_path:
             save_file_path, _ = self.api.get_save_file_path()
         else:
@@ -110,6 +113,7 @@ class FileManager():
             self.api.change_initial_text(save_context) 
         except UnboundLocalError:
             print('cannot access save_file_path')
+
 
 
 if __name__ == '__main__':
