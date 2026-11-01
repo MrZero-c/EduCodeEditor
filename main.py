@@ -37,7 +37,10 @@ class Api():
         return self.initial_text
 
     def question_message_box(self, title, text):
-        return QMessageBox.question(self.main_window, title, text)
+        return QMessageBox.question(self.main_window, title, text,
+                                    QMessageBox.StandardButton.Yes |
+                                    QMessageBox.StandardButton.No |
+                                    QMessageBox.StandardButton.Cancel)
 
     def warning_message_box(self, title, text):
         QMessageBox.warning(self.main_window, title, text)
@@ -66,6 +69,8 @@ class FileManager():
             self.api.set_text(opened_content)
         elif changes == "don't_save_changes":
             self.api.set_text(opened_content)
+        elif changes == "cancel":
+            return 
         self.api.set_initial_text(opened_content)
         self.file_path = open_file_path
 
@@ -73,11 +78,13 @@ class FileManager():
         current_content = self.api.get_text()
         if self.api.get_initial_text() != current_content:
             bool_save_file_answ = self.api.question_message_box("Сохранение",
-                                                       "Сохранить текущий файл?")
+                                                     "Сохранить текущий файл?")
             if bool_save_file_answ == QMessageBox.StandardButton.Yes:
                 return "save_changes"
-            else:
+            elif bool_save_file_answ == QMessageBox.StandardButton.No:
                 return "don't_save_changes"
+            elif bool_save_file_answ == QMessageBox.StandardButton.Cancel:
+                return "cancel"
         else: 
             return "don't_save_changes"
                 
@@ -91,8 +98,11 @@ class FileManager():
         return open_content
 
     def new_file(self):
-        if self.verification_of_changes() == "save_changes":
+        changes = self.verification_of_changes()
+        if changes == "save_changes":
             self.save_file(False)
+        elif changes == "cancel":
+            return
         else:
             self.api.set_text("")
         self.api.set_initial_text("")
