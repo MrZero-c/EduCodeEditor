@@ -30,7 +30,7 @@ class Api():
     def set_text(self, text):
         self.main_window.text_area.setPlainText(text)
 
-    def change_initial_text(self, new_initial_text):
+    def set_initial_text(self, new_initial_text):
         self.initial_text = new_initial_text
 
     def get_initial_text(self):
@@ -62,11 +62,11 @@ class FileManager():
         opened_content = self.opener(open_file_path)
         changes = self.verification_of_changes()
         if changes == "save_changes":
-            self.save_file()
+            self.save_file(False)
             self.api.set_text(opened_content)
         elif changes == "don't_save_changes":
             self.api.set_text(opened_content)
-        self.api.change_initial_text(opened_content)
+        self.api.set_initial_text(opened_content)
         self.file_path = open_file_path
 
     def verification_of_changes(self):
@@ -92,10 +92,10 @@ class FileManager():
 
     def new_file(self):
         if self.verification_of_changes() == "save_changes":
-            self.save_file()
+            self.save_file(False)
         else:
             self.api.set_text("")
-        self.api.change_initial_text("")
+        self.api.set_initial_text("")
         self.file_path = None 
 
     def save_file(self, save_as):
@@ -110,7 +110,7 @@ class FileManager():
                 with open(save_file_path, 'w', encoding = 'utf-8') as file:
                     save_context = self.api.get_text()
                     file.write(save_context)
-            self.api.change_initial_text(save_context) 
+            self.api.set_initial_text(save_context) 
         except UnboundLocalError:
             print('cannot access save_file_path')
 
