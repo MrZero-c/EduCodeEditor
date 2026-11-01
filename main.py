@@ -83,7 +83,7 @@ class FileManager():
                 return "save_changes"
             elif bool_save_file_answ == QMessageBox.StandardButton.No:
                 return "don't_save_changes"
-            elif bool_save_file_answ == QMessageBox.StandardButton.Cancel:
+            else:
                 return "cancel"
         else: 
             return "don't_save_changes"
